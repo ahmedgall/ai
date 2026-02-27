@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الكابتن AI - النسخة النهائية</title>
+    <style>
+        body { font-family: sans-serif; background: #e5ddd5; margin: 0; display: flex; flex-direction: column; height: 100vh; }
+        header { background: #075e54; color: white; padding: 15px; text-align: center; font-weight: bold; }
+        #chat-box { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 10px; }
+        .msg { max-width: 80%; padding: 10px 15px; border-radius: 15px; font-size: 16px; line-height: 1.4; }
+        .user { align-self: flex-end; background: #dcf8c6; }
+        .bot { align-self: flex-start; background: #fff; border: 1px solid #ddd; }
+        .input-area { background: #f0f0f0; padding: 10px; display: flex; gap: 5px; }
+        input { flex: 1; padding: 12px; border-radius: 25px; border: none; outline: none; }
+        button { background: #128c7e; color: white; border: none; padding: 10px 20px; border-radius: 25px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <header>الكابتن AI 🏋️‍♂️</header>
+    <div id="chat-box">
+        <div class="msg bot">تمام يا بطل، الرابط اتعدل والمفتاح جاهز. قولي عايز نبدأ بتمارين إيه؟</div>
+    </div>
+
+    <div class="input-area">
+        <input type="text" id="user-input" placeholder="اكتب سؤالك هنا...">
+        <button id="send-btn">إرسال</button>
+    </div>
+
+    <script>
+        // مفتاحك اللي بعته
+        const API_KEY = "AIzaSyCnVpUVMMWqvj6Nb-O-PtNxzJpszEhI-0k"; 
+
+        const chatBox = document.getElementById('chat-box');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+
+        async function startChat() {
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            appendMsg(text, 'user');
+            userInput.value = '';
+
+            try {
+                // التعديل هنا: استخدمنا رابط v1 مباشرة بدل v1beta وجربنا مسار أضمن
+                const url = `https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash:generateContent?key=${API_KEY}`;
+                
+                const response = await fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: "رد كمدرب رياضي مصري مشجع: " + text }] }]
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.error) {
+                    appendMsg("خطأ: " + data.error.message, 'bot');
+                } else {
+                    const reply = data.candidates[0].content.parts[0].text;
+                    appendMsg(reply, 'bot');
+                }
+            } catch (err) {
+                appendMsg("مشكلة في الشبكة، جرب ترفع الملف على GitHub Pages.", 'bot');
+            }
+        }
+
+        function appendMsg(text, role) {
+            const div = document.createElement('div');
+            div.className = `msg ${role}`;
+            div.innerText = text;
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        sendBtn.onclick = startChat;
+        userInput.onkeypress = (e) => { if(e.key === 'Enter') startChat(); };
+    </script>
+</body>
+</html>
